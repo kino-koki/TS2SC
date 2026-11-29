@@ -164,6 +164,62 @@ class NativeLM(nn.Module):
         return sum(l.s0.numel()*4 + l.mem0.numel()*4 for l in self.layers)
 
 
+def inherit_nonattention(teacher_dir, model, verbose=True):
+    """从 HF 格式 teacher 逐位继承 **123 个非注意力张量**。
+
+    这是「迁移」而非「随机重建」的关键：96 个 self_attn 张量一个不加载，
+    embed / lm_head / norm / 每层 LN / 每层 MLP 全部从 teacher 拷贝。
+    BF16 → F32 是无损位型扩展（值等价，非逐字节相同，如实标注）。
+    """
+    import json, glob
+    from safetensors.torch import load_file
+    idx = json.load(open(os.path.join(teacher_dir,
+        "model.safetensors.index.json"), encoding="utf-8"))
+    wm = idx["weight_map"]
+    cached, loaded, skipped = {}, 0, 0
+    def get(name):
+        f = wm[name]
+        if f not in cached:
+            cached[f] = load_file(os.path.join(teacher_dir, f))
+        return cached[f][name]
+
+    def cp(dst, name):
+        nonlocal loaded
+        if name not in wm:
+            raise KeyError(f"teacher missing {name}")
+        t = get(name).float()
+        assert tuple(t.shape) == tuple(dst.shape), (name, t.shape, dst.shape)
+        with torch.no_grad():
+            dst.copy_(t)
+        loaded += 1
+
+    # 全局
+    cp(model.embed.weight, "model.embed_tokens.weight")
+    # lm_head 可能与 embed 共享（tie）；按 index 实际存在与否处理
+    if "lm_head.weight" in wm:
+        cp(model.lm_head.weight, "lm_head.weight")
+    else:
+        with torch.no_grad():
+            model.lm_head.weight.copy_(model.embed.weight)
+        loaded += 1
+    cp(model.norm, "model.norm.weight")
+    for i, layer in enumerate(model.layers):
+        pre = f"model.layers.{i}."
+        cp(layer.in_ln, pre + "input_layernorm.weight")
+        # 纯主干只有一组 post_ln，用 teacher 的 post_attention_layernorm
+        cp(layer.post_ln, pre + "post_attention_layernorm.weight")
+        cp(layer.Wg, pre + "mlp.gate_proj.weight")
+        cp(layer.Wu, pre + "mlp.up_proj.weight")
+        cp(layer.Wd, pre + "mlp.down_proj.weight")
+        skipped += 4   # q/k/v/o_proj 每层各一，明确不加载
+    if verbose:
+        print(f"[inherit] COPY {loaded} non-attn tensors | "
+              f"SKIP {skipped} self_attn tensors | "
+              f"BF16->F32 lossless value cast (not byte-identical)", flush=True)
+    return dict(n_copy=loaded, n_skipped_self_attn=skipped,
+                byte_identical=False, value_equivalent=True)
+
+
 def build_teacher_targets(teacher, tok, corpus, device):
     """teacher 只在这里用：给 (ids, logits_soft, hidden) 序列级监督。
     返回后 teacher 不进任何 student 前向 ⇒ 非 hybrid。"""
@@ -186,6 +242,12 @@ def train(args):
     cfg = dict(hidden_size=1536, intermediate_size=4608,
                num_hidden_layers=24, vocab_size=130560)
     m = NativeLM(cfg, seed=args.seed, lora_r=args.lora_r).to(dev)
+    verdict_inherit = None
+    if args.teacher_dir:
+        verdict_inherit = inherit_nonattention(args.teacher_dir, m)
+    else:
+        print("[WARN] --teacher-dir 未给：student 为随机初始化，"
+              "这是「从头训练」不是「迁移」", flush=True)
     # 只有 M0/R'/FFN LoRA/LN 进 optimizer；core.A/B/C 是 buffer，天然冻结
     # 只训 M0 / R' / amp / FFN LoRA / LayerNorm；
     # embed、lm_head、FrozenSpectralCore 的 A/B/C 全部不进 optimizer。
@@ -198,7 +260,7 @@ def train(args):
     # 监督数据：由 --targets 指向的离线 npz（teacher 序列级信号，预先生成）
     d = np.load(args.targets, allow_pickle=False)
     ids_all = torch.from_numpy(d["ids"]).long()
-    tgt_all = torch.from_numpy(d["logits"]).float()
+    tgt_all = torch.from_numpy(d["logits"]).float()   # fp16 存储也转 f32
     hid_all = torch.from_numpy(d["hidden"]).float()
     n = len(ids_all)
     t0 = time.time()
@@ -238,6 +300,7 @@ def train(args):
                                    torch.triu_indices(8, 1)[1]].min())
     verdict = dict(
         arch=ARCH, steps=args.steps, device=dev,
+        inherit=verdict_inherit,
         final_kl=hist[-1]["kl"] if hist else None,
         final_cos_loss=hist[-1]["cos"] if hist else None,
         all_logits_finite=fin, argmax_agree_8=arg_agree,
@@ -263,6 +326,8 @@ def train(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
+    p.add_argument("--teacher-dir", default=None,
+                   help="HF teacher 目录；给则逐位继承 123 个非注意力张量")
     p.add_argument("--targets", required=True, help="offline npz: ids/logits/hidden from teacher")
     p.add_argument("--steps", type=int, default=20000)
     p.add_argument("--bs", type=int, default=16)
