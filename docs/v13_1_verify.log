@@ -1,0 +1,24 @@
+  model+ckpt loaded | state 1949.2 MiB
+  [train zh] first='北京' correct=True | '北京'
+  [train zh] first='2' correct=True | '2'
+  [train zh] first='东' correct=True | '东'
+  [train zh] first='Hello' correct=True | 'Hello'
+  [train en] first='4' correct=True | '4'
+  [train en] first='Paris' correct=True | 'Paris'
+  [train en] first='谢谢' correct=True | '谢谢'
+  [train ja] first='東京' correct=True | '東京'
+  [heldout zh] first='北京' correct=False | '北京2'
+  [heldout en] first='Paris' correct=False | 'Paris'
+  [heldout zh] first='Hello' correct=True | 'Hello'
+  [heldout en] first='Paris' correct=True | 'ParisParis'
+  [heldout ja] first='' correct=False | ''
+
+{
+ "ONPOLICY_WORKS": false,
+ "THREE_CONSTRAINTS_MET": false,
+ "train_first_token_hit": 8,
+ "heldout_first_token_hit": 2,
+ "distinct_texts": 11,
+ "all_finite": true
+}
+[verify done] /data/workspace/output/V13_ONPOLICY_VERDICT.json /data/workspace/output/V13_ONPOLICY_VERDICT.md

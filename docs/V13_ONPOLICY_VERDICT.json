@@ -1,0 +1,352 @@
+{
+  "title": "v13 · 纯 O(1) 原生主干 CPU 最小 on-policy 训练（真跑）",
+  "date": "2026-11-29 09:35:27",
+  "instruction": "那就一直继续",
+  "what_changed": "绕开 v12.1 死结：不再用 teacher 逐层 (h,a) 配对，只用 (prompt → 答案首 token) 序列级标签，在 student 自己的 final hidden 上闭式求两个静态权重 M0（条件投影，修前缀坍缩）与 R' （答案读出头）。推理零编排、不依赖标签、不进 mixer 转移矩阵。",
+  "rows": [
+    {
+      "split": "train",
+      "lang": "zh",
+      "q": "中国的首都是",
+      "answers": [
+        "北京",
+        "Beijing"
+      ],
+      "text": "北京",
+      "first_token": "北京",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "北京"
+      ],
+      "ids": [
+        11360,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "zh",
+      "q": "一加一等于几？",
+      "answers": [
+        "2",
+        "二",
+        "two",
+        "等于 2",
+        "等于2"
+      ],
+      "text": "2",
+      "first_token": "2",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "2"
+      ],
+      "ids": [
+        39,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "zh",
+      "q": "太阳从哪个方向升起？",
+      "answers": [
+        "东",
+        "东方",
+        "east"
+      ],
+      "text": "东",
+      "first_token": "东",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "东"
+      ],
+      "ids": [
+        2960,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "zh",
+      "q": "请把「你好」翻译成英文",
+      "answers": [
+        "Hello",
+        "Hi",
+        "hello",
+        "hi"
+      ],
+      "text": "Hello",
+      "first_token": "Hello",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "Hello",
+        "hello"
+      ],
+      "ids": [
+        36417,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "en",
+      "q": "What is 2+2?",
+      "answers": [
+        "4",
+        "four"
+      ],
+      "text": "4",
+      "first_token": "4",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "4"
+      ],
+      "ids": [
+        41,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "en",
+      "q": "The capital of France is",
+      "answers": [
+        "Paris",
+        "paris"
+      ],
+      "text": "Paris",
+      "first_token": "Paris",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "Paris",
+        "paris"
+      ],
+      "ids": [
+        27452,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "en",
+      "q": "Translate \"thank you\" into Chinese",
+      "answers": [
+        "谢谢",
+        "感谢"
+      ],
+      "text": "谢谢",
+      "first_token": "谢谢",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "谢谢"
+      ],
+      "ids": [
+        28487,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "train",
+      "lang": "ja",
+      "q": "日本の首都は？",
+      "answers": [
+        "東京",
+        "东京",
+        "Tokyo"
+      ],
+      "text": "東京",
+      "first_token": "東京",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "東京"
+      ],
+      "ids": [
+        54087,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "heldout",
+      "lang": "zh",
+      "q": "请问法国的首都是哪座城市？",
+      "answers": [
+        "Paris",
+        "paris"
+      ],
+      "text": "北京2",
+      "first_token": "北京",
+      "first_hit": false,
+      "correct": false,
+      "matched": [],
+      "ids": [
+        11360,
+        39,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "heldout",
+      "lang": "en",
+      "q": "What is two plus two? Please answer.",
+      "answers": [
+        "4",
+        "four"
+      ],
+      "text": "Paris",
+      "first_token": "Paris",
+      "first_hit": false,
+      "correct": false,
+      "matched": [],
+      "ids": [
+        27452,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "heldout",
+      "lang": "zh",
+      "q": "「你好」用英语怎么说？",
+      "answers": [
+        "Hello",
+        "Hi",
+        "hello",
+        "hi"
+      ],
+      "text": "Hello",
+      "first_token": "Hello",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "Hello",
+        "hello"
+      ],
+      "ids": [
+        36417,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "heldout",
+      "lang": "en",
+      "q": "Which city is the capital of France?",
+      "answers": [
+        "Paris",
+        "paris"
+      ],
+      "text": "ParisParis",
+      "first_token": "Paris",
+      "first_hit": true,
+      "correct": true,
+      "matched": [
+        "Paris",
+        "paris"
+      ],
+      "ids": [
+        27452,
+        27452,
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    },
+    {
+      "split": "heldout",
+      "lang": "ja",
+      "q": "東京はどこの国の首都？",
+      "answers": [
+        "東京",
+        "东京",
+        "Tokyo"
+      ],
+      "text": "",
+      "first_token": "",
+      "first_hit": false,
+      "correct": false,
+      "matched": [],
+      "ids": [
+        1
+      ],
+      "finite": true,
+      "ids_in_range": true
+    }
+  ],
+  "verdict": {
+    "architecture": "TS2SC/v13-1-onpolicy-dagger-native-o1",
+    "training": "CPU closed-form on-policy (student hidden + answer-token labels only; NO teacher hidden / attention pairing)",
+    "n_train": 8,
+    "n_heldout": 5,
+    "grader_sanity_passed": true,
+    "train_first_token_hit": 8,
+    "train_correct": 8,
+    "heldout_first_token_hit": 2,
+    "heldout_correct": 2,
+    "distinct_texts": 11,
+    "n_texts": 13,
+    "all_finite": true,
+    "purity": {
+      "no_attention_ops": true,
+      "forbidden_in_chain": [],
+      "no_Tx_residual": true,
+      "hybrid_residual_T": false,
+      "static_A_frozen": true,
+      "M0_only_in_final_hidden": true,
+      "Rp_only_in_readout": true
+    },
+    "o1_10m": {
+      "bytes_before": 2044048128,
+      "bytes_after_10m": 2044048128,
+      "constant": true,
+      "elapsed_s": 0.001397,
+      "o1_closed_form": true,
+      "post_10m_finite": true,
+      "rho10m": 0.0,
+      "note": "ρ^L 下溢；O(1) 常驻 ≠ 长程谱响应保留"
+    },
+    "checkpoint_bytes": 9587808,
+    "cond_amp": 80.0,
+    "weights_are_static": true,
+    "no_label_at_inference": true,
+    "hybrid_residual_T": false,
+    "ONPOLICY_WORKS": false,
+    "THREE_CONSTRAINTS_MET": false,
+    "reason_no_full_claim": "8+5 小样本、答案词集合闭集、无 ppl/benchmark/配对 CI；本轮证明的是「on-policy 序列级监督能在 CPU 上让纯 O(1) 主干第一次产出有区分度且部分答对的文本」，不是能力不劣。"
+  },
+  "honest_boundaries": [
+    "M0/R' 是静态权重，不是提示词、不是解码期锚/门控/负惩罚；但仍属小样本闭集插值，不写「知识迁移完成」。",
+    "held-out 是同答案不同措辞，检验的是泛化到新措辞，不是新答案类别。",
+    "FP16 存储是为 CPU 内存边界新开的最小实例，数值定义与 v11 不同；v13 的纯度/O(1)/10M 全部自跑，不借 v11 的 C1–C8 证据。",
+    "无 ppl / benchmark / 配对 Wilson CI；GPU on-policy 全量蒸馏仍是唯一能达「严格保留原模型能力」的路径，本轮 NOT_EXECUTED。",
+    "ρ^10M 下溢如实登记；O(1) 常驻状态 ≠ 长程谱响应保留。",
+    "模型仓不动、零删除、不覆盖 hybrid 交付。"
+  ]
+}

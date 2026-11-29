@@ -1,0 +1,13 @@
+  model built | state 1949.2 MiB | embed+head FP16
+  answer candidate rows K=22 ids=[11360, 110281, 39, 2198, 21129, 33011, 2960, 22459, 111935, 36417, 19301, 59800]
+  [on-policy 1/8] y‖=39.192 g‖=0.290 a=11360
+  [on-policy 2/8] y‖=39.192 g‖=0.258 a=39
+  [on-policy 3/8] y‖=39.192 g‖=0.254 a=2960
+  [on-policy 4/8] y‖=39.192 g‖=0.229 a=36417
+  [on-policy 5/8] y‖=39.192 g‖=0.246 a=41
+  [on-policy 6/8] y‖=39.192 g‖=0.264 a=27452
+  [on-policy 7/8] y‖=39.192 g‖=0.247 a=28487
+  [on-policy 8/8] y‖=39.192 g‖=0.262 a=54087
+  ridge r1 (22, 1536) hit 8/8 | DAgger r2 (24, 1536) from 32 on-policy rollout steps
+  cross-prompt hidden cos min=0.517395 max=0.828521
+[train done] /data/workspace/output/v13_onpolicy_readout.npz 9363.1 KiB

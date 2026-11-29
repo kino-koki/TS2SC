@@ -1,0 +1,3 @@
+  model+ckpt loaded | state 977.2 MiB
+  [train zh] first='北京' correct=True | '北京北京北京北京北京北京北京北京北京北京北京北京'
+  [train zh] first='2' correct=True | '222222222222'
