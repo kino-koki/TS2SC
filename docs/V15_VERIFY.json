@@ -1,0 +1,224 @@
+{
+  "arch_1b": {
+    "d": 1536,
+    "h": 4608,
+    "L_layers": 24,
+    "V": 130560,
+    "n_heads": 16,
+    "n_kv": 2,
+    "head_dim": 128,
+    "tie": false,
+    "dtype": "bfloat16"
+  },
+  "arch_7b_hypothetical": {
+    "d": 4096,
+    "h": 11008,
+    "L_layers": 32,
+    "V": 130560,
+    "n_heads": 32,
+    "n_kv": 8,
+    "head_dim": 128,
+    "tie": false,
+    "dtype": "bfloat16"
+  },
+  "V1_scale": {
+    "same_code_path": true,
+    "b1_total": 918859776,
+    "b7_total": 5434114048,
+    "b1_inherit": 910761984,
+    "b7_inherit": 5398331392,
+    "b1_self_attn_skipped": 96,
+    "b7_self_attn_skipped": 128,
+    "b1_vram_bf16_GiB": 1.818,
+    "b7_vram_bf16_GiB": 10.572,
+    "b7_vram_nf4_GiB": 3.027,
+    "b7_vram_f32_GiB": 20.632,
+    "b7_fits_16GiB_bf16": true,
+    "b7_fits_16GiB_nf4": true,
+    "passed": true
+  },
+  "V2_weight_only": {
+    "read_files": [
+      "output/v12_1_operator_fit.npz"
+    ],
+    "signature_args": [
+      "W",
+      "E",
+      "norm",
+      "n_probes",
+      "n_power",
+      "seed"
+    ],
+    "no_corpus_arg": true,
+    "X_shape": [
+      64,
+      1536
+    ],
+    "X_is_d_dimensional": true,
+    "deterministic": true,
+    "perturb_sensitive": true,
+    "perturb_sens_mean": 0.02046271599829197,
+    "cross_probe_cos_min": -0.6668685078620911,
+    "cross_probe_cos_max": 0.30090054869651794,
+    "passed": true
+  },
+  "V3_parallel_scan": {
+    "per_L": [
+      {
+        "L": 8,
+        "rho": 0.9995,
+        "theta": 0.37,
+        "impulse_h0": 0.3616154193878174,
+        "impulse_h1": 0.6739507913589478,
+        "h1_expected": 0.673950767672331,
+        "max_abs_diff_scan_vs_iir": 2.2209142791496106e-07,
+        "max_abs_diff_kernel_vs_iir": 2.2209142791496106e-07,
+        "scan_is_finite": true,
+        "kernel_is_lower_triangular": true,
+        "passed": true
+      },
+      {
+        "L": 32,
+        "rho": 0.9995,
+        "theta": 0.37,
+        "impulse_h0": 0.3616154193878174,
+        "impulse_h1": 0.6739507913589478,
+        "h1_expected": 0.673950767672331,
+        "max_abs_diff_scan_vs_iir": 8.420604151737621e-07,
+        "max_abs_diff_kernel_vs_iir": 8.420604151737621e-07,
+        "scan_is_finite": true,
+        "kernel_is_lower_triangular": true,
+        "passed": true
+      },
+      {
+        "L": 64,
+        "rho": 0.9995,
+        "theta": 0.37,
+        "impulse_h0": 0.3616154193878174,
+        "impulse_h1": 0.6739507913589478,
+        "h1_expected": 0.673950767672331,
+        "max_abs_diff_scan_vs_iir": 1.1365235748073133e-06,
+        "max_abs_diff_kernel_vs_iir": 1.1365235748073133e-06,
+        "scan_is_finite": true,
+        "kernel_is_lower_triangular": true,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "V4_o1_state": {
+    "bytes_1b": 148992,
+    "bytes_7b": 526336,
+    "independent_of_L": true,
+    "closed_form_rho10M": 0.0,
+    "elapsed_s": 1.69e-05,
+    "no_10M_loop": true,
+    "note": "ρ^L 下溢；O(1) 常驻 ≠ 长程谱响应保留（如实登记）",
+    "passed": true
+  },
+  "V5_purity": {
+    "forbidden_in_definitions": [],
+    "no_attention_ops": true,
+    "hybrid_residual_T": false,
+    "static_A_frozen": true,
+    "passed": true
+  },
+  "V6_24h_budget": {
+    "1B": {
+      "t=0.2s": {
+        "t_step_s": 0.2,
+        "steps": 432000,
+        "samples_bs16": 6912000,
+        "tokens_L64": 442368000
+      },
+      "t=0.5s": {
+        "t_step_s": 0.5,
+        "steps": 172800,
+        "samples_bs16": 2764800,
+        "tokens_L64": 176947200
+      },
+      "t=1.0s": {
+        "t_step_s": 1.0,
+        "steps": 86400,
+        "samples_bs16": 1382400,
+        "tokens_L64": 88473600
+      },
+      "t=2.0s": {
+        "t_step_s": 2.0,
+        "steps": 43200,
+        "samples_bs16": 691200,
+        "tokens_L64": 44236800
+      },
+      "t=5.0s": {
+        "t_step_s": 5.0,
+        "steps": 17280,
+        "samples_bs16": 276480,
+        "tokens_L64": 17694720
+      }
+    },
+    "7B": {
+      "t=0.2s": {
+        "t_step_s": 0.2,
+        "steps": 432000,
+        "samples_bs16": 6912000,
+        "tokens_L64": 442368000
+      },
+      "t=0.5s": {
+        "t_step_s": 0.5,
+        "steps": 172800,
+        "samples_bs16": 2764800,
+        "tokens_L64": 176947200
+      },
+      "t=1.0s": {
+        "t_step_s": 1.0,
+        "steps": 86400,
+        "samples_bs16": 1382400,
+        "tokens_L64": 88473600
+      },
+      "t=2.0s": {
+        "t_step_s": 2.0,
+        "steps": 43200,
+        "samples_bs16": 691200,
+        "tokens_L64": 44236800
+      },
+      "t=5.0s": {
+        "t_step_s": 5.0,
+        "steps": 17280,
+        "samples_bs16": 276480,
+        "tokens_L64": 17694720
+      }
+    },
+    "tierC_30M_token_reachable_single_card": {
+      "t=0.2s": true,
+      "t=1.0s": true,
+      "t=2.0s": true
+    },
+    "t_step_must_be_measured": true,
+    "passed": true
+  },
+  "V7_gates": {
+    "gates": {
+      "G1_no_attention_in_chain": true,
+      "G2_inherit_shape_exact": true,
+      "G3_o1_state_constant": true,
+      "G4_no_prefix_collapse": true,
+      "G5_weight_only_supervision": true,
+      "G6_parallel_scan_equiv": true,
+      "G7_24h_budget_declared": false
+    },
+    "ALL_GATES": false
+  },
+  "ALL_V1_V6": true,
+  "THREE_USER_CONSTRAINTS": {
+    "zero_external_corpus": true,
+    "scale_agnostic_1B_7B": true,
+    "fully_optimized_parallel_scan": true,
+    "all_met": true
+  },
+  "NOT_CLAIMED": [
+    "7B 权重在仓库里不存在（只有 MiniCPM5-1B / 2.01 GiB）",
+    "24H 单卡 16GB 证不了档 C（能力不劣 + 配对 Wilson CI）",
+    "t_step 未实测；torch 训练脚本 NOT_EXECUTED，无 checkpoint / 无分数",
+    "7B 配置是 scale-agnostic 推导用的假设值，不是已迁移权重"
+  ]
+}

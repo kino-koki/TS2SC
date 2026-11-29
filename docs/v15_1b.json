@@ -1,0 +1,69 @@
+{
+  "arch": {
+    "d": 1536,
+    "h": 4608,
+    "L_layers": 24,
+    "V": 130560,
+    "n_heads": 16,
+    "n_kv": 2,
+    "head_dim": 128,
+    "tie": false,
+    "dtype": "bfloat16"
+  },
+  "params": {
+    "embed": 200540160,
+    "head": 200540160,
+    "inherit": 910761984,
+    "n_self_attn_skipped": 96,
+    "spectral_frozen": 737280,
+    "lora": 4718592,
+    "trainable": 7360512,
+    "total": 918859776
+  },
+  "vram_f32": {
+    "frozen_dtype": "f32",
+    "frozen_B": 3645997056,
+    "optimizer_B": 117768192,
+    "activation_B": 3145728,
+    "logits_B": 8355840,
+    "total_B": 3775266816,
+    "total_GiB": 3.516
+  },
+  "vram_bf16": {
+    "frozen_dtype": "bf16",
+    "frozen_B": 1822998528,
+    "optimizer_B": 117768192,
+    "activation_B": 3145728,
+    "logits_B": 8355840,
+    "total_B": 1952268288,
+    "total_GiB": 1.818
+  },
+  "vram_nf4": {
+    "frozen_dtype": "nf4",
+    "frozen_B": 455749632,
+    "optimizer_B": 117768192,
+    "activation_B": 3145728,
+    "logits_B": 8355840,
+    "total_B": 585019392,
+    "total_GiB": 0.545
+  },
+  "steps_if_2s": {
+    "t_step_s": 2.0,
+    "steps": 43200,
+    "samples_bs16": 691200,
+    "tokens_L64": 44236800
+  },
+  "scan": {
+    "L": 64,
+    "rho": 0.9995,
+    "theta": 0.37,
+    "impulse_h0": 0.3616154193878174,
+    "impulse_h1": 0.6739507913589478,
+    "h1_expected": 0.673950767672331,
+    "max_abs_diff_scan_vs_iir": 1.1365235748073133e-06,
+    "max_abs_diff_kernel_vs_iir": 1.1365235748073133e-06,
+    "scan_is_finite": true,
+    "kernel_is_lower_triangular": true,
+    "passed": true
+  }
+}

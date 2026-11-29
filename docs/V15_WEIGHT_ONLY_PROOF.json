@@ -1,0 +1,31 @@
+{
+  "source": "lm_head.weight Gram spectrum ONLY (no corpus, no tokenizer, no external text)",
+  "read_files": [
+    "output/v12_1_operator_fit.npz"
+  ],
+  "weight_sha256_prefix": "485c766e79ff29cc",
+  "weight_shape": [
+    4608,
+    1536
+  ],
+  "gram_shape": [
+    1536,
+    1536
+  ],
+  "probes_shape": [
+    1536,
+    64
+  ],
+  "X_shape": [
+    64,
+    1536
+  ],
+  "X_is_d_dimensional": true,
+  "deterministic_same_seed": true,
+  "perturb_sens_mean": 0.02046271599829197,
+  "different_when_weights_perturbed": true,
+  "cross_probe_cos_min": -0.6668685078620911,
+  "cross_probe_cos_max": 0.30090054869651794,
+  "zero_external_corpus_files": true,
+  "signature_has_corpus_arg": false
+}
